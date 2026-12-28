@@ -28,7 +28,7 @@ import {
 
 export type { CandidateAnswerAnalysis, AdaptiveInterviewState, AdaptiveNextTurnResponse };
 
-const DEFAULT_API_KEY = (import.meta as any).env?.VITE_GEMINI_API_KEY || "AIzaSyA49yAME4N38pMjZ-ZqiNbvjgZNOREYGXs";
+const DEFAULT_API_KEY = ((import.meta as any).env?.VITE_GEMINI_API_KEY || "").trim();
 const STORAGE_KEY = "gemini_user_api_key";
 const MODEL_STORAGE_KEY = "gemini_selected_model";
 
@@ -314,6 +314,9 @@ class GeminiService {
     systemInstruction?: string
   ): Promise<string> {
     const key = this.getApiKey();
+    if (!key) {
+      throw new Error("Missing Gemini API key. Set VITE_GEMINI_API_KEY in .env or enter a custom key in Gemini Settings. Using local database fallback.");
+    }
     const modelsToTry = Array.from(new Set([this.activeModel, ...PREFERRED_MODELS]));
     let lastError: Error | null = null;
 
@@ -396,6 +399,9 @@ class GeminiService {
   // Test API Key connection
   public async testConnection(keyToTest?: string): Promise<{ success: boolean; modelUsed?: string; message: string }> {
     const apiKey = keyToTest?.trim() || this.getApiKey();
+    if (!apiKey) {
+      return { success: false, message: "No Gemini API key configured. Set VITE_GEMINI_API_KEY in .env or enter a key above." };
+    }
     for (const model of PREFERRED_MODELS) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
