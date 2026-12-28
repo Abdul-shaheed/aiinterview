@@ -1,6 +1,9 @@
-// Authentication Service for AI Interview Simulator
-// Manages the active student session and logs entries to the admin-only entry store.
+// Authentication Service for AI Interview Simulator (Firebase Realtime Database + localStorage session)
+// Manages the active student session, persists user profiles at RTDB path `users/{userId}`,
+// and logs login entries to the admin-only RTDB path `admin_entries/{entryId}`.
 
+import { ref, get, set, update } from 'firebase/database';
+import { db, FIREBASE_PATHS, sanitizeDbKey, stripUndefined } from './firebase';
 import {
   adminEntryStore,
   purgeLegacyDatabases,
@@ -22,6 +25,16 @@ export interface DirectStudentDTO {
 
 const ACTIVE_USER_KEY = 'interva_active_student_session_v1';
 
+async function syncUserToRTDB(user: UserRecord): Promise<void> {
+  if (!db) return;
+  try {
+    const userRef = ref(db, `${FIREBASE_PATHS.USERS}/${sanitizeDbKey(user.id)}`);
+    await set(userRef, stripUndefined(user));
+  } catch (err) {
+    console.warn('[AuthService] Realtime DB user sync failed (cached locally):', err);
+  }
+}
+
 export class AuthService {
   private currentUser: UserRecord | null = null;
   private isInitialized: boolean = false;
@@ -41,6 +54,23 @@ export class AuthService {
         }
       } catch {
         this.currentUser = null;
+      }
+    }
+
+    // Refresh active user profile from Firebase Realtime Database if available
+    if (this.currentUser?.id && db) {
+      try {
+        const userRef = ref(db, `${FIREBASE_PATHS.USERS}/${sanitizeDbKey(this.currentUser.id)}`);
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          const remoteUser = snap.val() as UserRecord;
+          this.currentUser = { ...this.currentUser, ...remoteUser, id: this.currentUser.id };
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(this.currentUser));
+          }
+        }
+      } catch (err) {
+        console.warn('[AuthService] Realtime DB profile refresh skipped:', err);
       }
     }
 
@@ -94,6 +124,7 @@ export class AuthService {
 
     this.currentUser = activeUser;
     adminEntryStore.recordLoginEntry(activeUser);
+    void syncUserToRTDB(activeUser);
 
     return activeUser;
   }
@@ -114,6 +145,13 @@ export class AuthService {
       localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(updated));
     }
     this.currentUser = updated;
+    if (!db) return updated;
+    try {
+      const userRef = ref(db, `${FIREBASE_PATHS.USERS}/${sanitizeDbKey(updated.id)}`);
+      await update(userRef, stripUndefined({ ...updates, id: updated.id }));
+    } catch {
+      await syncUserToRTDB(updated);
+    }
     return updated;
   }
 }

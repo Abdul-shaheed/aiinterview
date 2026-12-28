@@ -64,15 +64,37 @@ export default function AdminPage({ onBackToLogin }: AdminPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'LOGGED_IN' | 'IN_INTERVIEW' | 'COMPLETED'>('ALL');
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'connecting' | 'live' | 'cache'>('connecting');
 
-  const loadEntries = () => {
+  const loadEntries = async () => {
     setEntries(adminEntryStore.getAllEntries());
+    setSyncStatus('connecting');
+    try {
+      const fresh = await adminEntryStore.fetchEntriesFromDatabase();
+      setEntries(fresh);
+      setSyncStatus('live');
+    } catch {
+      setSyncStatus('cache');
+    }
   };
 
   useEffect(() => {
-    if (isAdminAuthenticated) {
-      loadEntries();
-    }
+    if (!isAdminAuthenticated) return;
+    // Show cached entries immediately, then subscribe to live Realtime Database updates
+    setEntries(adminEntryStore.getAllEntries());
+    setSyncStatus('connecting');
+    const unsubscribe = adminEntryStore.subscribeEntries(
+      (liveEntries) => {
+        setEntries(liveEntries);
+        setSyncStatus('live');
+      },
+      () => {
+        setSyncStatus('cache');
+      }
+    );
+    return () => {
+      unsubscribe();
+    };
   }, [isAdminAuthenticated]);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
@@ -107,7 +129,7 @@ export default function AdminPage({ onBackToLogin }: AdminPageProps) {
       }
       setIsAdminAuthenticated(true);
       setPassword('');
-      loadEntries();
+      void loadEntries();
     } catch {
       setAuthError('Unable to verify administrator credentials.');
     } finally {
@@ -126,20 +148,20 @@ export default function AdminPage({ onBackToLogin }: AdminPageProps) {
     setConfirmClearAll(false);
   };
 
-  const handleDeleteEntry = (id: string) => {
-    adminEntryStore.deleteEntry(id);
-    loadEntries();
+  const handleDeleteEntry = async (id: string) => {
+    await adminEntryStore.deleteEntryAsync(id);
+    setEntries(adminEntryStore.getAllEntries());
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (!confirmClearAll) {
       setConfirmClearAll(true);
       setTimeout(() => setConfirmClearAll(false), 4000);
       return;
     }
-    adminEntryStore.clearAllEntries();
+    await adminEntryStore.clearAllEntriesAsync();
     setConfirmClearAll(false);
-    loadEntries();
+    setEntries([]);
   };
 
   const filteredEntries = useMemo(() => {
@@ -307,7 +329,21 @@ export default function AdminPage({ onBackToLogin }: AdminPageProps) {
                 </span>
               </div>
               <p style={styles.pageSubtitle}>
-                Private registry of student logins and AI interview entries
+                Private registry of student logins and AI interview entries ·{' '}
+                <span style={{
+                  color:
+                    syncStatus === 'live'
+                      ? 'hsl(var(--accent-emerald))'
+                      : syncStatus === 'cache'
+                        ? 'hsl(var(--accent-amber))'
+                        : 'hsl(var(--text-muted))',
+                }}>
+                  {syncStatus === 'live'
+                    ? 'Firebase Realtime DB Live'
+                    : syncStatus === 'cache'
+                      ? 'Local Cache Mode'
+                      : 'Syncing with Realtime DB...'}
+                </span>
               </p>
             </div>
           </div>

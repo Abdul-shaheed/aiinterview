@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "users": {
+      ".read": true,
+      ".write": true
+    },
+    "admin_entries": {
+      ".read": true,
+      ".write": true
+    },
+    "interviews": {
+      ".read": true,
+      ".write": true
+    },
+    "roadmap_progress": {
+      ".read": true,
+      ".write": true
+    },
+    "practiced_questions": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

@@ -1,6 +1,9 @@
 // Interview History, Skill Performance Calculation & Persistence Engine
-// Manages per-user localStorage persistence, topic scoring from transcript answers,
-// progress comparison trends, and interactive roadmap tracking.
+// Syncs interview sessions, roadmap progress, and practiced questions with Firebase Realtime Database
+// while keeping localStorage as an instant local cache and offline fallback.
+
+import { ref, get, set, remove } from 'firebase/database';
+import { db, FIREBASE_PATHS, sanitizeDbKey, stripUndefined } from './firebase';
 
 export interface TopicScore {
   topic: string;
@@ -34,10 +37,12 @@ export interface PastInterviewRecord {
   feedback: any[];
   hiringDecision?: string;
   roadmapProgress?: Record<string, boolean>;
+  userId?: string;
 }
 
 const STORAGE_KEY = 'ai_interview_history_v2';
 const ROADMAP_STORAGE_KEY = 'ai_interview_roadmap_progress_v2';
+const PRACTICED_QUESTIONS_KEY = 'ai_interview_practiced_questions';
 
 // Real calculation of topic-wise and category-wise performance strictly from answers
 export const calculateTopicScoresFromTranscript = (transcript: any[]): Record<string, number> => {
@@ -231,6 +236,11 @@ const DEFAULT_PAST_INTERVIEWS: PastInterviewRecord[] = [
   }
 ];
 
+function getRoadmapPath(sessionId: string, userId?: string): string {
+  const uid = sanitizeDbKey(userId || interviewStorage.activeUserId || 'guest');
+  return `${FIREBASE_PATHS.ROADMAP_PROGRESS}/${uid}/${sanitizeDbKey(sessionId)}`;
+}
+
 export const interviewStorage = {
   activeUserId: 'guest',
 
@@ -261,15 +271,50 @@ export const interviewStorage = {
 
   async loadInterviewsFromDatabase(userId: string): Promise<PastInterviewRecord[]> {
     this.activeUserId = userId;
+    if (!db) return this.getStoredInterviews();
+    try {
+      const userInterviewsRef = ref(
+        db,
+        `${FIREBASE_PATHS.INTERVIEWS}/${sanitizeDbKey(userId)}`
+      );
+      const snapshot = await get(userInterviewsRef);
+
+      if (snapshot.exists()) {
+        const raw = snapshot.val() as Record<string, PastInterviewRecord>;
+        const records: PastInterviewRecord[] = [];
+        Object.entries(raw || {}).forEach(([key, data]) => {
+          if (data && typeof data === 'object') {
+            records.push({ ...data, id: data.id || key });
+          }
+        });
+        if (records.length > 0) {
+          records.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          if (typeof window !== 'undefined') {
+            try {
+              localStorage.setItem(`${STORAGE_KEY}_${userId}`, JSON.stringify(records));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {
+              console.warn("Failed to cache interviews in localStorage:", e);
+            }
+          }
+          return records;
+        }
+      }
+    } catch (err) {
+      console.warn("[InterviewStorage] Realtime DB load failed, using local cache:", err);
+    }
     return this.getStoredInterviews();
   },
 
   saveInterviewSession(newRecord: PastInterviewRecord, userId?: string): PastInterviewRecord[] {
     const targetUserId = userId || this.activeUserId || 'guest';
     if (newRecord.score === undefined) newRecord.score = newRecord.overallScore;
+    const recordWithUser: PastInterviewRecord = { ...newRecord, userId: targetUserId };
+
     const current = this.getStoredInterviews();
-    const updated = [newRecord, ...current.filter(item => item.id !== newRecord.id)];
-    
+    const updated = [recordWithUser, ...current.filter(item => item.id !== recordWithUser.id)];
+
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(`${STORAGE_KEY}_${targetUserId}`, JSON.stringify(updated));
@@ -277,6 +322,17 @@ export const interviewStorage = {
       } catch (e) {
         console.warn("Failed to write interview to localStorage:", e);
       }
+    }
+
+    // Persist asynchronously to Firebase Realtime Database
+    if (db) {
+      const docRef = ref(
+        db,
+        `${FIREBASE_PATHS.INTERVIEWS}/${sanitizeDbKey(targetUserId)}/${sanitizeDbKey(recordWithUser.id)}`
+      );
+      set(docRef, stripUndefined(recordWithUser)).catch((err) => {
+        console.warn("[InterviewStorage] Realtime DB save failed (cached locally):", err);
+      });
     }
 
     return updated;
@@ -300,6 +356,16 @@ export const interviewStorage = {
       }
     }
 
+    if (db) {
+      const itemRef = ref(
+        db,
+        `${FIREBASE_PATHS.INTERVIEWS}/${sanitizeDbKey(targetUserId)}/${sanitizeDbKey(id)}`
+      );
+      remove(itemRef).catch((err) => {
+        console.warn("[InterviewStorage] Realtime DB delete failed:", err);
+      });
+    }
+
     return updated;
   },
 
@@ -314,7 +380,25 @@ export const interviewStorage = {
     return {};
   },
 
-  saveRoadmapProgress(sessionId: string, dayKey: string, completed: boolean): Record<string, boolean> {
+  async loadRoadmapProgressFromDatabase(sessionId: string, userId?: string): Promise<Record<string, boolean>> {
+    if (!db) return this.getRoadmapProgress(sessionId);
+    try {
+      const snap = await get(ref(db, getRoadmapPath(sessionId, userId)));
+      if (snap.exists()) {
+        const data = snap.val();
+        const days = (data?.days || {}) as Record<string, boolean>;
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(`${ROADMAP_STORAGE_KEY}_${sessionId}`, JSON.stringify(days));
+        }
+        return days;
+      }
+    } catch (err) {
+      console.warn("[InterviewStorage] Realtime DB roadmap load failed:", err);
+    }
+    return this.getRoadmapProgress(sessionId);
+  },
+
+  saveRoadmapProgress(sessionId: string, dayKey: string, completed: boolean, userId?: string): Record<string, boolean> {
     const current = this.getRoadmapProgress(sessionId);
     const updated = { ...current, [dayKey]: completed };
     if (typeof window !== 'undefined') {
@@ -324,7 +408,80 @@ export const interviewStorage = {
         console.warn("Failed to save roadmap progress:", e);
       }
     }
+
+    if (db) {
+      const uid = userId || this.activeUserId || 'guest';
+      set(
+        ref(db, getRoadmapPath(sessionId, uid)),
+        stripUndefined({
+          sessionId,
+          userId: uid,
+          days: updated,
+          updatedAt: new Date().toISOString(),
+        })
+      ).catch((err) => {
+        console.warn("[InterviewStorage] Realtime DB roadmap save failed:", err);
+      });
+    }
+
     return updated;
+  },
+
+  getPracticedQuestions(): string[] {
+    if (typeof window === 'undefined') return [];
+    try {
+      const stored = localStorage.getItem(PRACTICED_QUESTIONS_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  },
+
+  async loadPracticedQuestionsFromDatabase(userId?: string): Promise<string[]> {
+    if (!db) return this.getPracticedQuestions();
+    const uid = sanitizeDbKey(userId || this.activeUserId || 'guest');
+    try {
+      const snap = await get(ref(db, `${FIREBASE_PATHS.PRACTICED_QUESTIONS}/${uid}`));
+      if (snap.exists()) {
+        const data = snap.val();
+        const ids = Array.isArray(data?.questionIds) ? (data.questionIds as string[]) : [];
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(PRACTICED_QUESTIONS_KEY, JSON.stringify(ids));
+        }
+        return ids;
+      }
+    } catch (err) {
+      console.warn("[InterviewStorage] Realtime DB practiced questions load failed:", err);
+    }
+    return this.getPracticedQuestions();
+  },
+
+  savePracticedQuestions(questionIds: string[], userId?: string): void {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(PRACTICED_QUESTIONS_KEY, JSON.stringify(questionIds));
+      } catch {
+        // ignore
+      }
+    }
+
+    if (db) {
+      const rawUid = userId || this.activeUserId || 'guest';
+      set(
+        ref(db, `${FIREBASE_PATHS.PRACTICED_QUESTIONS}/${sanitizeDbKey(rawUid)}`),
+        stripUndefined({
+          userId: rawUid,
+          questionIds,
+          updatedAt: new Date().toISOString(),
+        })
+      ).catch((err) => {
+        console.warn("[InterviewStorage] Realtime DB practiced questions save failed:", err);
+      });
+    }
   }
 };
 
@@ -343,7 +500,7 @@ export interface PersonalizedLearningPlan {
 
 export function generateLearningPlan(weakSkills: string[], role: string = 'Software Engineer'): PersonalizedLearningPlan {
   const targetTopics = weakSkills.filter(Boolean);
-  
+
   const defaults = [
     { topic: "SQL JOIN and GROUP BY", task: "Review query execution plans, B-Tree indexing, and ACID transaction isolation levels." },
     { topic: "Binary Search & Two Pointers", task: "Solve 5 array partition and monotonic search boundary algorithmic problems." },

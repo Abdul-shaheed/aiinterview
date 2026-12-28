@@ -1,5 +1,9 @@
-// Clean Admin-Only User Entry Store
-// Replaces all legacy SQLite/IndexedDB databases with a zero-seed store visible only on the Admin page.
+// Admin-Only User Entry Store (Firebase Realtime Database + localStorage cache/fallback)
+// Syncs all student login and interview entries to RTDB path `admin_entries/{entryId}`
+// while keeping synchronous local cache writes so existing callers remain fast and error-free.
+
+import { ref, set, update, remove, get, onValue } from 'firebase/database';
+import { db, FIREBASE_PATHS, sanitizeDbKey, stripUndefined } from './firebase';
 
 export interface UserProfile {
   id: string;
@@ -74,6 +78,12 @@ export function purgeLegacyDatabases(): void {
   }
 }
 
+function sortEntries(entries: UserEntryRecord[]): UserEntryRecord[] {
+  return [...entries].sort(
+    (a, b) => new Date(b.loginTimestamp).getTime() - new Date(a.loginTimestamp).getTime()
+  );
+}
+
 function readEntries(): UserEntryRecord[] {
   if (typeof localStorage === 'undefined') return [];
   try {
@@ -91,7 +101,28 @@ function writeEntries(entries: UserEntryRecord[]): void {
   try {
     localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(entries));
   } catch (err) {
-    console.warn('[AdminEntryStore] Failed to write entries:', err);
+    console.warn('[AdminEntryStore] Failed to write entries cache:', err);
+  }
+}
+
+function snapshotToEntries(rawVal: unknown): UserEntryRecord[] {
+  if (!rawVal || typeof rawVal !== 'object') return [];
+  const entries: UserEntryRecord[] = [];
+  Object.entries(rawVal as Record<string, UserEntryRecord>).forEach(([key, val]) => {
+    if (val && typeof val === 'object') {
+      entries.push({ ...val, id: val.id || key });
+    }
+  });
+  return sortEntries(entries);
+}
+
+async function syncEntryToRTDB(entry: UserEntryRecord): Promise<void> {
+  if (!db) return;
+  try {
+    const entryRef = ref(db, `${FIREBASE_PATHS.ADMIN_ENTRIES}/${sanitizeDbKey(entry.id)}`);
+    await set(entryRef, stripUndefined(entry));
+  } catch (err) {
+    console.warn('[AdminEntryStore] Realtime DB sync failed (cached locally):', err);
   }
 }
 
@@ -110,6 +141,7 @@ export const adminEntryStore = {
     };
     const current = readEntries();
     writeEntries([entry, ...current]);
+    void syncEntryToRTDB(entry);
     return entry;
   },
 
@@ -143,6 +175,7 @@ export const adminEntryStore = {
       const next = [...current];
       next[latestIdx] = updated;
       writeEntries(next);
+      void syncEntryToRTDB(updated);
       return updated;
     }
 
@@ -162,32 +195,109 @@ export const adminEntryStore = {
       interviewTimestamp: now,
     };
     writeEntries([entry, ...current]);
+    void syncEntryToRTDB(entry);
     return entry;
   },
 
   recordInterviewComplete(entryId: string, score: number, duration: string): void {
+    const finalDuration = duration || '8 mins';
     const current = readEntries();
     const next = current.map((e) =>
       e.id === entryId
-        ? { ...e, status: 'COMPLETED' as const, score, duration: duration || '8 mins' }
+        ? { ...e, status: 'COMPLETED' as const, score, duration: finalDuration }
         : e
     );
     writeEntries(next);
+
+    if (!db) return;
+    const entryRef = ref(db, `${FIREBASE_PATHS.ADMIN_ENTRIES}/${sanitizeDbKey(entryId)}`);
+    update(entryRef, {
+      status: 'COMPLETED',
+      score,
+      duration: finalDuration,
+    }).catch((err) => {
+      const matched = next.find((e) => e.id === entryId);
+      if (matched) {
+        void syncEntryToRTDB(matched);
+      } else {
+        console.warn('[AdminEntryStore] Realtime DB completion update failed:', err);
+      }
+    });
   },
 
   getAllEntries(): UserEntryRecord[] {
-    return readEntries().sort(
-      (a, b) => new Date(b.loginTimestamp).getTime() - new Date(a.loginTimestamp).getTime()
+    return sortEntries(readEntries());
+  },
+
+  async fetchEntriesFromDatabase(): Promise<UserEntryRecord[]> {
+    if (!db) return this.getAllEntries();
+    try {
+      const listRef = ref(db, FIREBASE_PATHS.ADMIN_ENTRIES);
+      const snapshot = await get(listRef);
+      const remoteEntries = snapshot.exists() ? snapshotToEntries(snapshot.val()) : [];
+      writeEntries(remoteEntries);
+      return remoteEntries;
+    } catch (err) {
+      console.warn('[AdminEntryStore] Failed to fetch from Realtime DB, using local cache:', err);
+      return this.getAllEntries();
+    }
+  },
+
+  subscribeEntries(
+    onUpdate: (entries: UserEntryRecord[]) => void,
+    onError?: (err: unknown) => void
+  ): () => void {
+    if (!db) {
+      onError?.(new Error('Firebase Realtime Database is not configured in .env'));
+      return () => {};
+    }
+    const listRef = ref(db, FIREBASE_PATHS.ADMIN_ENTRIES);
+    return onValue(
+      listRef,
+      (snapshot) => {
+        const remoteEntries = snapshot.exists() ? snapshotToEntries(snapshot.val()) : [];
+        writeEntries(remoteEntries);
+        onUpdate(remoteEntries);
+      },
+      (err) => {
+        console.warn('[AdminEntryStore] Realtime DB listener error:', err);
+        onError?.(err);
+      }
     );
   },
 
   deleteEntry(id: string): void {
     const current = readEntries();
     writeEntries(current.filter((e) => e.id !== id));
+    if (!db) return;
+    void remove(ref(db, `${FIREBASE_PATHS.ADMIN_ENTRIES}/${sanitizeDbKey(id)}`)).catch((err) => {
+      console.warn('[AdminEntryStore] Realtime DB delete failed:', err);
+    });
+  },
+
+  async deleteEntryAsync(id: string): Promise<void> {
+    const current = readEntries();
+    writeEntries(current.filter((e) => e.id !== id));
+    if (!db) return;
+    try {
+      await remove(ref(db, `${FIREBASE_PATHS.ADMIN_ENTRIES}/${sanitizeDbKey(id)}`));
+    } catch (err) {
+      console.warn('[AdminEntryStore] Realtime DB delete failed:', err);
+    }
   },
 
   clearAllEntries(): void {
+    void this.clearAllEntriesAsync();
+  },
+
+  async clearAllEntriesAsync(): Promise<void> {
     writeEntries([]);
+    if (!db) return;
+    try {
+      await remove(ref(db, FIREBASE_PATHS.ADMIN_ENTRIES));
+    } catch (err) {
+      console.warn('[AdminEntryStore] Realtime DB clear all failed:', err);
+    }
   },
 
   exportCSV(): void {

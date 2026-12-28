@@ -4,6 +4,7 @@ import {
   Code, Database, Cpu, Network, Layout, UserCheck, Terminal, 
   Sparkles, ArrowLeft, Eye, Award, ExternalLink, HelpCircle
 } from 'lucide-react';
+import { interviewStorage } from './interviewStorage';
 
 export type QuestionCategory = 
   | 'DSA'
@@ -459,15 +460,22 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
   const [searchQuery, setSearchQuery] = useState('');
   const [activeModalQuestion, setActiveModalQuestion] = useState<QuestionBankItem | null>(null);
   
-  // Track practiced questions via localStorage
+  // Track practiced questions via Firebase Realtime Database + localStorage cache
   const [practicedIds, setPracticedIds] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem('ai_interview_practiced_questions');
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-      return [];
-    }
+    return interviewStorage.getPracticedQuestions();
   });
+
+  useEffect(() => {
+    let active = true;
+    interviewStorage.loadPracticedQuestionsFromDatabase().then((remoteIds) => {
+      if (active && Array.isArray(remoteIds)) {
+        setPracticedIds(remoteIds);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories: QuestionCategory[] = [
     'DSA', 'Java', 'Python', 'JavaScript', 'React', 
@@ -480,9 +488,7 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
     e.stopPropagation();
     setPracticedIds(prev => {
       const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
-      try {
-        localStorage.setItem('ai_interview_practiced_questions', JSON.stringify(next));
-      } catch (err) {}
+      interviewStorage.savePracticedQuestions(next);
       return next;
     });
   };

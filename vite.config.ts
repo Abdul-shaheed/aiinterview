@@ -23,6 +23,10 @@ export default defineConfig({
           if (id.includes('node_modules/framer-motion') || id.includes('node_modules/gsap')) {
             return 'animations';
           }
+          // Chunk firebase separately
+          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+            return 'firebase';
+          }
           // Chunk lucide-react separately to avoid icon bloat in vendor
           if (id.includes('node_modules/lucide-react')) {
             return 'icons';

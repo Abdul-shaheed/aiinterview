@@ -136,6 +136,19 @@ export default function FeedbackDashboard({
     return interviewStorage.getRoadmapProgress('active_session');
   });
 
+  // Sync roadmap progress from Firebase Realtime Database on mount
+  useEffect(() => {
+    let active = true;
+    interviewStorage.loadRoadmapProgressFromDatabase('active_session').then((remote) => {
+      if (active && remote) {
+        setCheckedRoadmap(remote);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [geminiReport, setGeminiReport] = useState<any>(null);
   const [isLoadingEvaluation, setIsLoadingEvaluation] = useState(true);
 
