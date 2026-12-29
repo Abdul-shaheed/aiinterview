@@ -179,7 +179,7 @@ export default function CodingSandbox({
   return (
     <div style={styles.sandboxWrapper}>
       {/* Editor Top Bar: Language Selector & Actions */}
-      <div style={styles.toolbar}>
+      <div className="coding-toolbar" style={styles.toolbar}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'hsl(var(--text-muted))', textTransform: 'uppercase' }}>
             Language:
@@ -221,7 +221,7 @@ export default function CodingSandbox({
       </div>
 
       {/* Tab Switcher */}
-      <div style={styles.tabBar}>
+      <div className="coding-tabbar" style={styles.tabBar}>
         <button
           onClick={() => setActiveTab('editor')}
           style={{
@@ -277,6 +277,8 @@ export default function CodingSandbox({
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '8px',
                 padding: '10px 14px',
                 borderRadius: '10px',
                 backgroundColor: evalResult.allPassed ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)',
@@ -334,7 +336,7 @@ export default function CodingSandbox({
                       </span>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.72rem' }}>
+                    <div className="coding-testcase-io-grid">
                       <div style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)', padding: '6px 8px', borderRadius: '6px' }}>
                         <span style={{ color: 'hsl(var(--text-muted))', display: 'block' }}>Input:</span>
                         <code style={{ color: 'white' }}>{tc.input}</code>
@@ -410,10 +412,6 @@ const styles: Record<string, React.CSSProperties> = {
     overflow: 'hidden'
   },
   toolbar: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '8px 14px',
     backgroundColor: 'rgba(255, 255, 255, 0.02)',
     borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
   },
@@ -427,7 +425,6 @@ const styles: Record<string, React.CSSProperties> = {
     transition: 'all 0.15s ease'
   },
   tabBar: {
-    display: 'flex',
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
     borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
     padding: '0 8px'
@@ -443,6 +440,8 @@ const styles: Record<string, React.CSSProperties> = {
     border: 'none',
     borderBottom: '2px solid transparent',
     cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
     transition: 'all 0.2s ease'
   },
   editorContainer: {

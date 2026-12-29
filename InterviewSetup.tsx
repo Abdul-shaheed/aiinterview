@@ -297,19 +297,19 @@ export default function InterviewSetup({ onBack, onStartInterview, calibratedSki
   }, {} as Record<string, typeof ROLE_PROFILES[keyof typeof ROLE_PROFILES][]>);
 
   return (
-    <div style={styles.container}>
+    <div className="setup-container">
       <div className="gradient-blob" style={{ top: '10%', right: '5%', width: '500px', height: '500px' }} />
       
       {setupStep === 'SETTINGS' ? (
-        <div style={styles.innerContainer} className="glass-panel">
-          <div style={styles.header}>
+        <div className="glass-panel setup-inner" style={styles.innerContainer}>
+          <div className="setup-header">
             <button className="btn-premium btn-premium-secondary" onClick={onBack} style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
               ← Back
             </button>
-            <div style={{ textAlign: 'center' }}>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Select Interview Role &amp; Calibrate</h2>
+            <div style={{ textAlign: 'center', flex: '1 1 220px' }}>
+              <h2 style={{ fontSize: 'clamp(1.25rem, 3.5vw, 1.75rem)', fontWeight: 800 }}>Select Interview Role &amp; Calibrate</h2>
               {user && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '6px', padding: '4px 12px', borderRadius: '100px', backgroundColor: 'rgba(139, 92, 246, 0.12)', border: '1px solid rgba(139, 92, 246, 0.25)', fontSize: '0.78rem' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', gap: '8px', marginTop: '6px', padding: '4px 12px', borderRadius: '100px', backgroundColor: 'rgba(139, 92, 246, 0.12)', border: '1px solid rgba(139, 92, 246, 0.25)', fontSize: '0.78rem' }}>
                   <GraduationCap size={14} style={{ color: 'hsl(var(--accent-primary))' }} />
                   <span style={{ fontWeight: 600, color: 'hsl(var(--text-bright))' }}>{user.fullName}</span>
                   {user.studentId && <span style={{ color: 'hsl(var(--accent-secondary))' }}>({user.studentId})</span>}
@@ -317,7 +317,7 @@ export default function InterviewSetup({ onBack, onStartInterview, calibratedSki
                 </div>
               )}
             </div>
-            <div style={{ width: '70px' }} />
+            <div style={{ width: '10px' }} />
           </div>
 
           {/* Highlighted Interview Role Selection */}
@@ -501,7 +501,7 @@ export default function InterviewSetup({ onBack, onStartInterview, calibratedSki
             )}
           </div>
 
-          <div style={styles.settingsGrid}>
+          <div className="setup-grid-2">
             {/* 1. Assessment Mode */}
             <div style={styles.formGroup}>
               <label style={styles.label}>Assessment Mode</label>
@@ -680,7 +680,7 @@ export default function InterviewSetup({ onBack, onStartInterview, calibratedSki
             {/* 9. Interviewer Personality Selection */}
             <div style={{ gridColumn: '1 / -1', marginTop: '10px' }}>
               <label style={styles.label}>Select Interviewer Persona & Demeanor</label>
-              <div style={styles.interviewerGrid}>
+              <div className="setup-interviewer-grid">
                 {interviewers.map(p => {
                   const isSelected = selectedInterviewer === p.id;
                   return (
@@ -720,16 +720,16 @@ export default function InterviewSetup({ onBack, onStartInterview, calibratedSki
           </div>
         </div>
       ) : (
-        <div style={styles.innerContainer} className="glass-panel">
-          <div style={styles.header}>
+        <div className="glass-panel setup-inner" style={styles.innerContainer}>
+          <div className="setup-header">
             <button className="btn-premium btn-premium-secondary" onClick={() => setSetupStep('SETTINGS')} style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
               ← Reconfigure Setup
             </button>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Pre-Interview Chamber Check</h2>
-            <div style={{ width: '70px' }} />
+            <h2 style={{ fontSize: 'clamp(1.25rem, 3.5vw, 1.75rem)', fontWeight: 800, flex: '1 1 200px', textAlign: 'center' }}>Pre-Interview Chamber Check</h2>
+            <div style={{ width: '10px' }} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginTop: '20px' }}>
+          <div className="setup-permissions-grid">
             {/* Left: Device Verification & Controls */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={styles.checkCard}>
@@ -832,9 +832,6 @@ const styles: Record<string, React.CSSProperties> = {
     overflow: 'hidden'
   },
   innerContainer: {
-    maxWidth: '960px',
-    width: '100%',
-    padding: '36px',
     borderRadius: '24px',
     backgroundColor: '#0c0e14',
     border: '1px solid rgba(139, 92, 246, 0.2)',

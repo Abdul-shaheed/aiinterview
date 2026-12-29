@@ -68,11 +68,24 @@ export default function LoginPage({ onSuccess, onNavigateAdmin }: LoginPageProps
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const syncOverflow = () => {
+      const isCompact = window.innerWidth <= 920 || window.innerHeight <= 560;
+      if (isCompact) {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      } else {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+      }
+    };
+
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
+    syncOverflow();
+    window.addEventListener('resize', syncOverflow);
+
     return () => {
+      window.removeEventListener('resize', syncOverflow);
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
     };
@@ -142,7 +155,7 @@ export default function LoginPage({ onSuccess, onNavigateAdmin }: LoginPageProps
       />
 
       {/* Minimal Elegant Header */}
-      <header style={styles.header}>
+      <header className="login-header">
         <div style={styles.brand}>
           <div style={styles.brandIcon}>
             <svg
@@ -201,7 +214,7 @@ export default function LoginPage({ onSuccess, onNavigateAdmin }: LoginPageProps
       </header>
 
       {/* Main Split Showcase */}
-      <main style={styles.main}>
+      <main className="login-main">
         <div className="login-split-grid">
           {/* Left Hero Showcase */}
           <motion.section
@@ -444,12 +457,7 @@ export default function LoginPage({ onSuccess, onNavigateAdmin }: LoginPageProps
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    height: '100vh',
-    maxHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
     position: 'relative',
-    overflow: 'hidden',
     backgroundColor: 'hsl(var(--bg-main))',
     color: 'hsl(var(--text-main))',
   },

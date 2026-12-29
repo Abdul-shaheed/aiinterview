@@ -649,7 +649,7 @@ export default function FeedbackDashboard({
   }, [role]);
 
   return (
-    <div style={styles.container} className="print-container">
+    <div className="page-shell print-container">
       <style>{`
         @media print {
           body {
@@ -790,7 +790,7 @@ export default function FeedbackDashboard({
             </div>
 
             {/* Top Grid: Circular Score, Marks, Percentage & Chance of Hiring */}
-            <div style={styles.topSummaryGrid}>
+            <div className="feedback-summary-grid">
               
               {/* Card 1: Circular Score & Acquired Marks Panel */}
               <div className="glass-card" style={styles.scoreCard} id="overall-score-panel">
@@ -969,7 +969,7 @@ export default function FeedbackDashboard({
             </div>
 
             {/* Middle Grid: Performance Breakdown & Graphs */}
-            <div style={styles.midGrid}>
+            <div className="feedback-mid-grid">
               
               {/* Performance Breakdown Panel (8 Skills) */}
               <div className="glass-panel" style={styles.breakdownPanel} id="performance-breakdown-panel">
@@ -1256,7 +1256,7 @@ export default function FeedbackDashboard({
                   </div>
 
                   {/* Strengths and Focus Gaps (Weaknesses) */}
-                  <div style={styles.weakStrongBox}>
+                  <div className="feedback-weak-strong-grid" style={styles.weakStrongBox}>
                     <div style={styles.weakStrongSection}>
                       <span style={{ fontSize: '0.72rem', color: 'hsl(var(--accent-rose))', fontWeight: 700, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '8px' }}>
                         🔴 Focus Gaps (Weakest)
@@ -1317,7 +1317,7 @@ export default function FeedbackDashboard({
                 {activeTab === 'strengths' && (
                   <div style={styles.evalTextContainer}>
                     <h4 style={styles.evalTextHeader}>Strengths and Weaknesses Breakdown</h4>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '10px' }}>
+                    <div className="feedback-weak-strong-grid" style={{ marginTop: '10px' }}>
                       <div>
                         <strong style={{ color: 'hsl(var(--accent-emerald))', display: 'block', marginBottom: '8px' }}>✓ Key Strengths:</strong>
                         <ul style={{ paddingLeft: '16px', margin: 0 }}>
@@ -2190,7 +2190,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   midGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
     gap: '24px',
   },
   breakdownPanel: {
@@ -2311,9 +2311,6 @@ const styles: Record<string, React.CSSProperties> = {
     transition: 'height 1s ease',
   },
   weakStrongBox: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '14px',
     backgroundColor: 'rgba(255,255,255,0.005)',
     border: '1px solid rgba(255,255,255,0.02)',
     padding: '12px 16px',
@@ -2524,7 +2521,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   timelineSelectorCol: {
     flex: '1',
-    minWidth: '280px',
+    minWidth: 'min(100%, 260px)',
     display: 'flex',
     flexDirection: 'column',
     padding: '12px',
@@ -2555,7 +2552,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   timelineFeedbackDetailCol: {
     flex: '1.6',
-    minWidth: '320px',
+    minWidth: 'min(100%, 280px)',
     padding: '20px',
     textAlign: 'left',
     display: 'flex',
@@ -2614,12 +2611,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   studyGuideMeta: {
     flex: '1.2',
-    minWidth: '280px',
+    minWidth: 'min(100%, 260px)',
     textAlign: 'left',
   },
   studyGuideCodeBlock: {
     flex: '1',
-    minWidth: '280px',
+    minWidth: 'min(100%, 260px)',
     backgroundColor: '#070709',
     border: '1px solid rgba(255,255,255,0.04)',
     borderRadius: '8px',

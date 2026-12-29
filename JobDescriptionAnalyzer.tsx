@@ -167,7 +167,7 @@ export default function JobDescriptionAnalyzer({
           placeholder="Paste Job Description here (responsibilities, required skills, preferred qualifications)..."
           style={styles.textarea}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap', gap: '10px' }}>
           <span style={{ fontSize: '0.72rem', color: 'hsl(var(--text-muted))' }}>
             {jdText.length > 0 ? `${jdText.split(/\s+/).filter(Boolean).length} words entered` : 'Supports pasted job postings and descriptions'}
           </span>
@@ -192,7 +192,7 @@ export default function JobDescriptionAnalyzer({
 
       {/* Analysis Results Display */}
       {jdAnalysis && (
-        <div style={styles.resultsGrid}>
+        <div className="jd-results-grid">
           {/* Left: Extracted Skill Profile */}
           <div style={styles.resultCard}>
             <div style={styles.sectionHeader}>

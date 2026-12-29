@@ -50,7 +50,7 @@ export default function ProgressComparison({
   }, [chronological]);
 
   return (
-    <div style={styles.container}>
+    <div className="page-shell">
       <div className="digital-grid" />
       <div className="aurora-bg" />
       <div className="gradient-blob" style={{ top: '-10%', left: '20%', width: '500px', height: '500px' }} />
@@ -71,7 +71,7 @@ export default function ProgressComparison({
         </div>
 
         <div style={{ marginBottom: '28px' }}>
-          <h1 style={{ fontSize: '2.4rem', fontWeight: 800, color: 'white', letterSpacing: '-0.03em' }}>
+          <h1 className="page-title-lg" style={{ color: 'white', letterSpacing: '-0.03em' }}>
             Interview Readiness & Growth Progression
           </h1>
           <p style={{ color: 'hsl(var(--text-muted))', fontSize: '0.95rem', marginTop: '4px' }}>
@@ -179,7 +179,7 @@ export default function ProgressComparison({
         </div>
 
         {/* Multi-Dimensional Competency Evolution Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+        <div className="progress-grid">
           {/* Dimension 1: Technical & Communication Growth */}
           <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px' }}>
             <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'white', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -303,7 +303,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   highlightGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
     gap: '16px',
     marginBottom: '28px'
   },
@@ -321,7 +321,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   progressionSteps: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
     gap: '16px'
   },
   stepCard: {
@@ -358,6 +358,8 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '6px',
     padding: '8px 12px',
     borderRadius: '8px',
     backgroundColor: 'rgba(255, 255, 255, 0.02)',

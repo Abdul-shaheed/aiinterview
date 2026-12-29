@@ -39,12 +39,7 @@ async function sha256Hex(value: string): Promise<string> {
 const ADMIN_CREDENTIALS = [
   {
     userHash: '84e7d5eb8a033174adb792cad25ef52baeda6de8d55b721830f9a15876a46fe7',
-    passHash: 'a3fbbde1b2cf80a23196cedb1595d07148a027f6e44261ca2fb6b602a1da0050',
-  },
-  {
-    // Default: admin / admin123
-    userHash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
-    passHash: '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+    passHash: '55882dea74c5362fc8ef3968d44618f377670f4b96446019be8e0b9165d16e8c',
   },
 ];
 
@@ -310,7 +305,7 @@ export default function AdminPage({ onBackToLogin }: AdminPageProps) {
   }
 
   return (
-    <div style={styles.pageContainer}>
+    <div className="page-shell" style={{ backgroundColor: 'hsl(var(--bg-main))' }}>
       <div className="digital-grid" />
       <div className="aurora-bg" />
 
@@ -705,6 +700,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   inner: {
     maxWidth: '1200px',
+    width: '100%',
     margin: '0 auto',
     position: 'relative',
     zIndex: 5,
@@ -782,7 +778,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   statsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
     gap: '14px',
     marginBottom: '20px',
   },

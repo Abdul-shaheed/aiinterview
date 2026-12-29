@@ -516,7 +516,7 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
   };
 
   return (
-    <div style={styles.container}>
+    <div className="question-bank-container">
       {/* Top Header */}
       <div style={styles.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -763,7 +763,7 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
       {activeModalQuestion && (
         <div style={styles.modalOverlay} onClick={() => setActiveModalQuestion(null)}>
           <div 
-            className="glass-panel" 
+            className="glass-panel modal-responsive-content" 
             style={styles.modalContent} 
             onClick={(e) => e.stopPropagation()}
           >
@@ -856,7 +856,7 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
 
             {/* Complexity Badges */}
             {activeModalQuestion.complexity && (
-              <div style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '20px' }}>
                 <div style={{ backgroundColor: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.2)', padding: '6px 12px', borderRadius: '8px' }}>
                   <span style={{ fontSize: '0.68rem', color: 'hsl(var(--accent-amber))', textTransform: 'uppercase', display: 'block' }}>Time Complexity</span>
                   <strong style={{ fontSize: '0.82rem', color: 'white' }}>{activeModalQuestion.complexity.time}</strong>
@@ -869,7 +869,7 @@ export default function QuestionBank({ onBack, onSelectPracticeQuestion }: Quest
             )}
 
             {/* Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '16px' }}>
               <button
                 onClick={(e) => togglePracticed(activeModalQuestion.id, e)}
                 className="btn-premium btn-premium-secondary"
@@ -973,7 +973,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   questionsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
     gap: '16px'
   },
   questionCard: {

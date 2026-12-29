@@ -383,7 +383,7 @@ export default function CinematicIntro({ onComplete }: CinematicIntroProps) {
           position: 'absolute',
           color: '#ffffff',
           fontFamily: "'Outfit', sans-serif",
-          fontSize: '4.5rem',
+          fontSize: 'clamp(2.4rem, 10vw, 4.5rem)',
           fontWeight: 900,
           opacity: 0,
           scale: 0.9,

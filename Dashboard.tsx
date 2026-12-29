@@ -155,10 +155,10 @@ const SessionRow = React.memo(({
   }, [session.score]);
 
   return (
-    <div style={styles.sessionItem}>
+    <div className="dashboard-session-item" style={styles.sessionItem}>
       <div style={styles.sessionMeta}>
         <span style={styles.sessionRole}>{session.role}</span>
-        <div style={styles.sessionDetails}>
+        <div style={{ ...styles.sessionDetails, flexWrap: 'wrap' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <Clock size={11} /> {session.interviewer}
           </span>
@@ -417,7 +417,7 @@ export default function Dashboard({
   }, [onStartSetup, parsedSkills, geminiResumeReport]);
 
   return (
-    <div style={styles.container}>
+    <div className="page-shell">
       <div className="digital-grid" />
       <div className="aurora-bg" />
       <div className="gradient-blob" style={{ top: '-10%', left: '20%', width: '500px', height: '500px' }} />
@@ -427,13 +427,13 @@ export default function Dashboard({
         {/* Dashboard Header */}
         <header style={styles.header}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
               <span style={styles.badge}>{user?.targetRole?.toUpperCase() || 'ENGINEERING TRACK'}</span>
               <span style={{ fontSize: '0.8rem', color: 'hsl(var(--accent-emerald))', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                 <span className="animate-pulse" style={styles.statusDot}></span> Live Engine Calibrated
               </span>
             </div>
-            <h1 style={{ fontSize: '2.5rem', fontWeight: 800, letterSpacing: '-0.04em', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h1 className="page-title-lg" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               Welcome back <span style={{ background: 'linear-gradient(135deg, #fff 40%, rgba(255,255,255,0.4))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{user?.fullName || 'Candidate'}</span>
             </h1>
             <p style={{ color: 'hsl(var(--text-muted))', fontSize: '0.95rem' }}>
@@ -521,7 +521,7 @@ export default function Dashboard({
         </header>
 
         {/* Analytics Section */}
-        <section style={styles.statsGrid}>
+        <section className="dashboard-stats-grid">
           {/* Card 1: Score Ring */}
           <div className="glass-card" style={styles.statCard}>
             <div style={styles.cardHeaderRow}>
@@ -662,7 +662,7 @@ export default function Dashboard({
         </section>
 
         {/* Bottom Section: Resume Upload & Past Interviews */}
-        <div style={styles.bottomSection}>
+        <div className="dashboard-bottom-grid">
           {/* Resume Upload Zone */}
           <div className="glass-panel animate-pulse-glow" style={{ ...styles.resumeUploader, borderColor: isDragging ? 'hsl(var(--accent-primary))' : 'rgba(255, 255, 255, 0.04)' }} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -1041,9 +1041,6 @@ const styles: Record<string, React.CSSProperties> = {
     flex: 1,
   },
   sessionItem: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     padding: '14px',
     backgroundColor: 'rgba(255, 255, 255, 0.015)',
     border: '1px solid rgba(255, 255, 255, 0.03)',

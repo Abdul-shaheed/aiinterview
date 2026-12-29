@@ -61,7 +61,7 @@ export default function GeminiSettingsModal({ isOpen, onClose, onApiKeyUpdated }
 
   return (
     <div style={styles.overlay} onClick={onClose}>
-      <div style={styles.modal} className="glass-panel" onClick={(e) => e.stopPropagation()}>
+      <div style={styles.modal} className="glass-panel modal-responsive-content" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div style={styles.header}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -82,7 +82,7 @@ export default function GeminiSettingsModal({ isOpen, onClose, onApiKeyUpdated }
         <div style={styles.body}>
           {/* Status Badge */}
           <div style={styles.statusCard}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{
                   width: '10px',

@@ -84,7 +84,7 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
       <div className="gradient-blob" style={{ bottom: '5%', right: '10%', width: '500px', height: '500px', background: 'radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 70%)' }} />
       
       {/* Navigation Header */}
-      <header style={styles.header} className="glass-panel">
+      <header className="glass-panel landing-header">
         <div style={styles.logo} data-cursor="glow">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'hsl(var(--accent-primary))' }}>
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -94,9 +94,9 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
           <span style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Interva<span style={{ color: 'hsl(var(--accent-primary))' }}>.ai</span></span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           {isAuthenticated && user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <div 
                 style={{ 
                   display: 'flex', 
@@ -173,13 +173,13 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
       </header>
 
       {/* Hero Section */}
-      <main style={styles.heroSection}>
+      <main className="landing-hero">
         <div style={styles.heroLeft}>
           <div style={styles.badge} data-cursor="glow">
             <span style={styles.badgeDot} />
             Next-Gen Interview Intelligence
           </div>
-          <h1 style={styles.title}>
+          <h1 className="landing-hero-title">
             Your AI Recruiter.<br />
             <span style={styles.highlightText}>Grills you today.</span><br />
             Hires you tomorrow.
@@ -187,7 +187,7 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
           <p style={styles.subtitle}>
             Experience placement-level and startup-level interview preparations with real-time filler word detection, resume-tailored deep dives, and conversational AI.
           </p>
-          <div style={styles.ctaGroup}>
+          <div className="landing-cta-group">
             <button className="btn-premium btn-premium-primary" onClick={onStart} style={{ padding: '16px 32px', fontSize: '1.05rem' }} data-cursor="pointer">
               Launch Simulator
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -201,7 +201,7 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
           </div>
 
           {/* Premium Animated Counters */}
-          <div style={styles.statsContainer}>
+          <div className="landing-stats">
             <div style={styles.statBox}>
               <div style={styles.statVal}>{stats.interviews.toLocaleString()}+</div>
               <div style={styles.statLabel}>Interviews Simulated</div>
@@ -218,19 +218,19 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
         </div>
 
         {/* Hero Right - 3D AI Interviewer Scene */}
-        <div style={styles.heroRight} onClick={onStart} data-cursor="wave-morph">
+        <div className="landing-hero-right" onClick={onStart} data-cursor="wave-morph">
           <HeroScene />
           <p style={styles.orbPrompt}>Click canvas to Start</p>
         </div>
       </main>
 
       {/* Features Grid */}
-      <section id="features" style={styles.featuresSection}>
+      <section id="features" className="landing-features">
         <div style={styles.sectionHeader}>
-          <h2 style={{ fontSize: '2.5rem', marginBottom: '12px' }}>AI Features That Recruiters Actually Love</h2>
-          <p style={{ maxWidth: '600px', margin: '0 auto', fontSize: '1.1rem' }}>No basic forms. We built a native desktop simulation that evaluates you on exact startup and corporate criteria.</p>
+          <h2 style={{ fontSize: 'clamp(1.65rem, 3.8vw, 2.5rem)', marginBottom: '12px' }}>AI Features That Recruiters Actually Love</h2>
+          <p style={{ maxWidth: '600px', margin: '0 auto', fontSize: '1.05rem' }}>No basic forms. We built a native desktop simulation that evaluates you on exact startup and corporate criteria.</p>
         </div>
-        <div style={styles.grid}>
+        <div className="landing-features-grid">
           {/* Card 1 */}
           <TiltCard style={styles.card} data-cursor="expand">
             <div style={{ ...styles.iconWrapper, backgroundColor: 'rgba(139, 92, 246, 0.1)', color: 'hsl(var(--accent-primary))' }}>
@@ -276,11 +276,12 @@ export default function LandingPage({ onStart, onEnterDashboard, onNavigateLogin
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    minHeight: '100vh',
+    minHeight: '100dvh',
+    width: '100%',
     display: 'flex',
     flexDirection: 'column',
     position: 'relative',
-    overflow: 'hidden',
+    overflowX: 'hidden',
   },
   header: {
     display: 'flex',
@@ -445,7 +446,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: 'hsl(var(--text-muted))',
   },
   footer: {
-    padding: '40px',
+    padding: '28px 16px',
     textAlign: 'center',
     borderTop: '1px solid rgba(255, 255, 255, 0.05)',
     marginTop: 'auto',

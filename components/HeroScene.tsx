@@ -283,10 +283,17 @@ function FloatingCodeSnippets() {
   );
 }
 
-// Parent controller to react to mouse movement
+// Parent controller to react to mouse movement & adapt camera distance to viewport size
 function MouseController() {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+
+  useEffect(() => {
+    const isNarrow = size.width < 520;
+    const isTablet = size.width < 900;
+    const baseZ = isNarrow ? 15 : isTablet ? 12.5 : 11;
+    camera.position.z = baseZ;
+  }, [camera, size.width]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -302,8 +309,9 @@ function MouseController() {
     mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.05;
     mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.05;
 
-    camera.position.x = mouseRef.current.x * 6;
-    camera.position.y = -mouseRef.current.y * 6;
+    const scale = size.width < 520 ? 2.5 : 6;
+    camera.position.x = mouseRef.current.x * scale;
+    camera.position.y = -mouseRef.current.y * scale;
     camera.lookAt(0, 0, 0);
   });
 
@@ -324,15 +332,11 @@ class HeroErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{
-          width: '100%',
-          height: '100%',
-          minHeight: '400px',
+        <div className="landing-hero-scene" style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          position: 'relative'
         }}>
           <div style={{
             width: '200px',
@@ -371,15 +375,11 @@ export default function HeroScene() {
 
   if (!canRenderWebGL) {
     return (
-      <div style={{
-        width: '100%',
-        height: '100%',
-        minHeight: '400px',
+      <div className="landing-hero-scene" style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        position: 'relative'
       }}>
         <div style={{
           width: '200px',
@@ -398,7 +398,7 @@ export default function HeroScene() {
   }
 
   return (
-    <div style={{ width: '100%', height: '100%', minHeight: '400px', position: 'relative' }}>
+    <div className="landing-hero-scene">
       <HeroErrorBoundary>
         <Canvas
           camera={{ position: [0, 0, 11], fov: 60 }}

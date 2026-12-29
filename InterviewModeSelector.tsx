@@ -36,7 +36,7 @@ export default function InterviewModeSelector({
 
   return (
     <div style={{ width: '100%' }}>
-      <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
           <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'hsl(var(--text-bright))', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Sparkles size={18} style={{ color: 'hsl(var(--accent-secondary))' }} /> Select Interview Mode
@@ -58,12 +58,7 @@ export default function InterviewModeSelector({
         </span>
       </div>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
-        gap: '14px',
-        marginBottom: '20px'
-      }}>
+      <div className="mode-selector-grid">
         {modesList.map((modeConfig: InterviewTrackConfig) => {
           const isSelected = selectedMode === modeConfig.id;
           const isResumeMode = modeConfig.id === 'RESUME_BASED';

@@ -1343,8 +1343,8 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
       />
 
       {/* Top Header Navigation */}
-      <div style={styles.topBar}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="interview-topbar" style={styles.topBar}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <button className="btn-premium btn-premium-secondary" onClick={handleBackToSetup} style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
             ← Setup
           </button>
@@ -1469,10 +1469,12 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
         <div style={{
           backgroundColor: 'rgba(245, 158, 11, 0.12)',
           borderBottom: '1px solid rgba(245, 158, 11, 0.3)',
-          padding: '8px 24px',
+          padding: '8px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '8px',
           color: 'hsl(var(--accent-amber))',
           fontSize: '0.82rem',
           fontWeight: 600
@@ -1491,10 +1493,12 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
         <div style={{
           backgroundColor: 'rgba(244, 63, 94, 0.12)',
           borderBottom: '1px solid rgba(244, 63, 94, 0.3)',
-          padding: '8px 24px',
+          padding: '8px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '8px',
           color: 'hsl(var(--accent-rose))',
           fontSize: '0.82rem',
           fontWeight: 600
@@ -1535,9 +1539,9 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
       )}
 
       {/* Main Workspace Split */}
-      <div style={styles.mainGrid}>
+      <div className="interview-main-grid">
         {/* Left: AI Avatar, Live Candidate Camera & Question Feed */}
-        <div style={styles.interviewerPane}>
+        <div className="interview-side-pane">
           {/* AI Interviewer Avatar Card */}
           <div style={styles.avatarCard}>
             <AIAvatar 
@@ -1900,7 +1904,7 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
         </div>
 
         {/* Right: Answer Sandbox (Voice or Code) */}
-        <div style={styles.workPane}>
+        <div className="interview-work-pane">
           {config.mode === 'CODING' ? (
             <CodingSandbox
               problemStatement={currentQuestionText}
@@ -1936,7 +1940,7 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
               />
 
               {/* Speech Coach Real-Time Indicators */}
-              <div style={styles.coachGrid}>
+              <div className="interview-coach-grid">
                 <div style={styles.coachItem}>
                   <span style={styles.coachLabel}>Speech Pace</span>
                   <span style={styles.coachValue}>{wpm || 120} WPM</span>
@@ -1956,7 +1960,7 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
           )}
 
           {/* Action Navigation Footer */}
-          <div style={styles.bottomBar}>
+          <div className="interview-bottom-bar">
             {isThinking ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'hsl(var(--accent-secondary))', fontSize: '0.85rem' }}>
                 <ThinkingHologram /> {thinkingStatusText}
@@ -1981,7 +1985,7 @@ export default function InterviewRoom({ config, onBack, onFinishInterview, preFe
 
       {/* Floating Picture-in-Picture (PiP) Video Widget */}
       {isFloatingPiP && (
-        <div style={styles.floatingPiPContainer}>
+        <div className="interview-floating-pip" style={styles.floatingPiPContainer}>
           <div style={styles.floatingPiPHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{
@@ -2162,10 +2166,6 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: 'Inter, sans-serif'
   },
   topBar: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '12px 24px',
     borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
     backgroundColor: 'rgba(12, 14, 20, 0.85)',
     backdropFilter: 'blur(10px)',
@@ -2251,10 +2251,12 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: 'rgba(244, 63, 94, 0.12)',
     borderBottom: '1px solid rgba(244, 63, 94, 0.35)',
     borderTop: '1px solid rgba(244, 63, 94, 0.2)',
-    padding: '10px 24px',
+    padding: '10px 16px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '10px',
     zIndex: 90,
     boxShadow: '0 4px 12px rgba(244, 63, 94, 0.15)'
   },
@@ -2385,17 +2387,12 @@ const styles: Record<string, React.CSSProperties> = {
     border: '1px dashed rgba(255, 255, 255, 0.15)'
   },
   floatingPiPContainer: {
-    position: 'fixed',
-    bottom: '24px',
-    right: '24px',
-    width: '260px',
     borderRadius: '14px',
     overflow: 'hidden',
     backgroundColor: 'rgba(12, 14, 20, 0.95)',
     backdropFilter: 'blur(16px)',
     border: '1px solid rgba(139, 92, 246, 0.3)',
     boxShadow: '0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(139, 92, 246, 0.2)',
-    zIndex: 9999
   },
   floatingPiPHeader: {
     display: 'flex',
